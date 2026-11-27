@@ -8,13 +8,49 @@ import { ContactBand } from "@/components/studio/Shell";
 import { HeroArtwork } from "@/components/studio/HeroArtwork";
 import { WorkingDesk } from "@/components/studio/WorkingDesk";
 import { NeuralArtwork } from "@/components/studio/NeuralArtwork";
+import {
+  DesktopWebGLPortfolio,
+  type WebGLServiceItem,
+} from "@/components/studio/webgl/DesktopWebGLPortfolio";
+import type { WebGLProjectItem } from "@/components/studio/webgl/webglTelemetry";
 
 export const metadata: Metadata = { alternates: {canonical: "/", languages: {tr: "/", en: "/en", de: "/de"}} };
 
 export default function Home() {
+  const featured = projects.filter((project) => project.featured);
+  const webglProjects: WebGLProjectItem[] = featured.map((project) => ({
+    slug: project.slug,
+    title: project.title,
+    subtitle: project.subtitle,
+    category: project.category,
+    discipline:
+      project.category === "Web" || project.category === "Dijital ürün"
+        ? "digital"
+        : "art",
+    tone: project.tone ?? "dark",
+    cover: project.cover,
+    href: `/calismalar/${project.slug}`,
+    credit: project.credits[0]
+      ? `${project.credits[0].label} · ${project.credits[0].value}`
+      : "Hazar & Hülya",
+    status: project.status,
+  }));
+  const webglServices: WebGLServiceItem[] = services.map((service) => ({
+    id: service.id,
+    title: service.title,
+    description: service.outputs.join(" · "),
+    href: `/hizmetler#${service.id}`,
+  }));
+
   return (
     <>
-      <section className="home-hero wrap">
+      <DesktopWebGLPortfolio
+        locale="tr"
+        projects={webglProjects}
+        services={webglServices}
+      />
+      <div className="legacy-home-flow">
+        <section className="home-hero wrap">
         <div className="hero-neural-field"><NeuralArtwork /></div>
         <div className="hero-intro">
           <span>Bağımsız kreatif & dijital stüdyo</span>
@@ -188,6 +224,7 @@ export default function Home() {
         </div>
       </section>
       <ContactBand />
+      </div>
     </>
   );
 }

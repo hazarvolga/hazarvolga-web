@@ -14,6 +14,7 @@ import "./studio-responsive.css";
 import "./studio-motion.css";
 import "./studio-desk.css";
 import "./studio-neural.css";
+import "../components/studio/webgl/desktop-webgl.css";
 
 const syne = Syne({
   subsets: ["latin"],

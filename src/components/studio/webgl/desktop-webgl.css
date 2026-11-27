@@ -1,0 +1,576 @@
+/* ============================================================================
+ * Flagship Desktop WebGL + Three.js + GSAP ScrollTrigger Portfolio Stage
+ * Strictly isolated to >= 769px. Mobile (<= 768px) remains 100% untouched.
+ * ========================================================================== */
+
+@media (min-width: 769px) {
+  /* Single-WebGL-context switch: hide legacy SSR flow & background Lidar when active */
+  html[data-webgl-studio="active"] .legacy-home-flow,
+  html[data-webgl-studio="active"] .studio-atmosphere {
+    display: none;
+  }
+
+  /* Refined translucent fixed header above the 3D stage (pseudo-element preserves fixed containing block for .language-switch) */
+  html[data-webgl-studio="active"] .studio-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 60;
+  }
+
+  html[data-webgl-studio="active"] .studio-header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: color-mix(in srgb, var(--ink) 74%, transparent);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 82%, transparent);
+  }
+
+  html[data-webgl-studio="active"] .language-switch {
+    z-index: 65;
+  }
+
+  html[data-webgl-studio="active"] .studio-footer {
+    position: relative;
+    z-index: 30;
+    background: var(--ink);
+    border-top: 1px solid var(--line);
+  }
+
+  /* Full-bleed WebGL Stage */
+  .webgl-studio-root {
+    position: relative;
+    width: 100%;
+  }
+
+  .webgl-stage-fixed {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background: #111210;
+    opacity: 0;
+    transition: opacity 540ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .webgl-studio-root.is-active .webgl-stage-fixed {
+    opacity: 1;
+  }
+
+  .webgl-stage-fixed canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Multi-act scroll height for GSAP ScrollTrigger */
+  .webgl-scroll-track {
+    position: relative;
+    z-index: 10;
+    height: 540vh;
+    pointer-events: none;
+  }
+
+  /* Fixed HUD overlay (pointer-events pass-through so 3D plates stay clickable) */
+  .webgl-hud-viewport {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .webgl-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  /* --- ACT I: HERO HUD --- */
+  .webgl-act-hero {
+    position: relative;
+    width: min(1320px, calc(100% - 96px));
+    height: 100%;
+    margin-inline: auto;
+    padding: 132px 0 44px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .webgl-hero-inner {
+    max-width: 600px;
+    padding: 30px 34px;
+    background: color-mix(in srgb, #141512 76%, transparent);
+    border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+    backdrop-filter: blur(14px);
+    pointer-events: auto;
+  }
+
+  .webgl-duo-badge {
+    margin-top: 10px;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+
+  .webgl-hero-title {
+    margin-top: 22px;
+    font-family: var(--font-syne), sans-serif;
+    font-size: clamp(40px, 4.4vw, 68px);
+    font-weight: 600;
+    line-height: 1.03;
+    letter-spacing: -0.05em;
+    color: var(--paper);
+  }
+
+  .webgl-hero-title span {
+    color: var(--accent);
+  }
+
+  .webgl-hero-desc {
+    margin-top: 20px;
+    font-size: 14px;
+    line-height: 1.72;
+    color: color-mix(in srgb, var(--paper) 78%, var(--muted));
+    max-width: 480px;
+  }
+
+  .webgl-hero-actions {
+    margin-top: 26px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .webgl-scroll-cue {
+    align-self: flex-start;
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 18px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--paper);
+    background: color-mix(in srgb, #141512 80%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--line));
+    backdrop-filter: blur(10px);
+    transition:
+      border-color 200ms ease,
+      color 200ms ease,
+      transform 200ms ease;
+  }
+
+  .webgl-scroll-cue:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(2px);
+  }
+
+  /* --- ACT II: 3D GALLERY HUD --- */
+  .webgl-act-gallery {
+    position: relative;
+    width: min(1360px, calc(100% - 96px));
+    height: 100%;
+    margin-inline: auto;
+    padding: 104px 0 34px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .webgl-gallery-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: color-mix(in srgb, #141512 68%, transparent);
+    border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+    backdrop-filter: blur(10px);
+  }
+
+  .webgl-gallery-kicker {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .webgl-gallery-counter {
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  .webgl-gallery-counter strong {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .webgl-gallery-bottom {
+    display: grid;
+    grid-template-columns: auto minmax(0, 520px) auto;
+    align-items: end;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .webgl-lens-bar {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 4px;
+    background: color-mix(in srgb, #141512 84%, transparent);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(12px);
+  }
+
+  .webgl-lens-bar button {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 0.03em;
+    padding: 8px 13px;
+    transition:
+      color 180ms ease,
+      background 180ms ease,
+      border-color 180ms ease;
+  }
+
+  .webgl-lens-bar button:hover {
+    color: var(--paper);
+  }
+
+  .webgl-lens-bar button.is-active {
+    background: var(--paper);
+    color: var(--ink);
+    border-color: var(--paper);
+    font-weight: 600;
+  }
+
+  .webgl-hud-card {
+    pointer-events: auto;
+    padding: 20px 24px;
+    background: color-mix(in srgb, #141512 86%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
+    backdrop-filter: blur(14px);
+    box-shadow: 0 24px 56px -18px rgb(0 0 0 / 72%);
+  }
+
+  .webgl-hud-card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .webgl-hud-status {
+    color: var(--muted);
+  }
+
+  .webgl-hud-card h3 {
+    margin-top: 8px;
+    font-family: var(--font-syne), sans-serif;
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: var(--paper);
+  }
+
+  .webgl-hud-card p {
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: color-mix(in srgb, var(--paper) 76%, var(--muted));
+  }
+
+  .webgl-hud-card-footer {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .webgl-hud-credit {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .studio-body .webgl-hud-inspect {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--paper);
+    padding: 8px 14px;
+    transition:
+      background 180ms ease,
+      color 180ms ease;
+  }
+
+  .studio-body .webgl-hud-inspect:hover,
+  .studio-body .webgl-hud-inspect:focus-visible {
+    background: var(--accent);
+    color: var(--ink);
+  }
+
+  .webgl-index-rail {
+    pointer-events: auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 4px;
+    max-width: 220px;
+    padding: 6px;
+    background: color-mix(in srgb, #141512 80%, transparent);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(12px);
+  }
+
+  .webgl-index-rail button {
+    min-width: 32px;
+    height: 30px;
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid transparent;
+    transition:
+      color 160ms ease,
+      border-color 160ms ease,
+      background 160ms ease;
+  }
+
+  .webgl-index-rail button:hover {
+    color: var(--paper);
+    border-color: var(--line);
+  }
+
+  .webgl-index-rail button.is-active {
+    color: var(--ink);
+    background: var(--accent);
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* --- ACT III: CAPABILITIES & DUO --- */
+  .webgl-act-capabilities {
+    width: min(1240px, calc(100% - 96px));
+    height: 100%;
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .webgl-cap-shell {
+    width: 100%;
+    padding: 36px 40px;
+    background: color-mix(in srgb, #141512 84%, transparent);
+    border: 1px solid color-mix(in srgb, var(--line) 90%, transparent);
+    backdrop-filter: blur(16px);
+    pointer-events: auto;
+  }
+
+  .webgl-cap-header h2 {
+    margin-top: 10px;
+    font-family: var(--font-syne), sans-serif;
+    font-size: clamp(28px, 3vw, 44px);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    color: var(--paper);
+  }
+
+  .webgl-cap-grid {
+    margin-top: 26px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .webgl-cap-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 20px;
+    background: color-mix(in srgb, var(--ink) 88%, transparent);
+    border: 1px solid var(--line);
+    transition:
+      border-color 200ms ease,
+      transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .webgl-cap-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-3px);
+  }
+
+  .webgl-cap-num {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+  }
+
+  .webgl-cap-card h3 {
+    font-family: var(--font-syne), sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--paper);
+  }
+
+  .webgl-cap-card p {
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .webgl-cap-arrow {
+    margin-top: auto;
+    padding-top: 8px;
+    font-size: 14px;
+    color: var(--accent);
+  }
+
+  .webgl-duo-strip {
+    margin-top: 24px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .webgl-duo-people {
+    margin-top: 10px;
+    display: flex;
+    gap: 36px;
+    flex-wrap: wrap;
+  }
+
+  .webgl-duo-people strong {
+    display: block;
+    font-family: var(--font-syne), sans-serif;
+    font-size: 16px;
+    color: var(--paper);
+  }
+
+  .webgl-duo-people span {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* --- ACT IV: CONTACT FINALE --- */
+  .webgl-act-contact {
+    width: min(920px, calc(100% - 96px));
+    height: 100%;
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .webgl-contact-shell {
+    width: 100%;
+    text-align: center;
+    padding: 52px 44px;
+    background: color-mix(in srgb, #141512 84%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 44%, var(--line));
+    backdrop-filter: blur(16px);
+    pointer-events: auto;
+  }
+
+  .webgl-contact-hero-link {
+    display: inline-block;
+    margin-top: 16px;
+    font-family: var(--font-syne), sans-serif;
+    font-size: clamp(38px, 4.8vw, 68px);
+    font-weight: 600;
+    letter-spacing: -0.05em;
+    color: var(--paper);
+    transition: color 200ms ease;
+  }
+
+  .webgl-contact-hero-link:hover {
+    color: var(--accent);
+  }
+
+  .webgl-contact-mail {
+    margin-top: 10px;
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+
+  .webgl-contact-links {
+    margin-top: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+  }
+
+  /* --- Persistent Classic / 3D View Toggle --- */
+  .webgl-view-toggle {
+    position: fixed;
+    top: 108px;
+    right: 64px;
+    z-index: 62;
+    pointer-events: auto;
+    padding: 8px 13px;
+    font-size: 10px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: color-mix(in srgb, #141512 86%, transparent);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(10px);
+    transition:
+      color 180ms ease,
+      border-color 180ms ease;
+  }
+
+  .webgl-view-toggle:hover {
+    color: var(--paper);
+    border-color: var(--accent);
+  }
+
+  @media (max-width: 1120px) {
+    .webgl-cap-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .webgl-gallery-bottom {
+      grid-template-columns: 1fr;
+      align-items: stretch;
+    }
+    .webgl-index-rail {
+      max-width: none;
+      justify-content: flex-start;
+    }
+  }
+}
