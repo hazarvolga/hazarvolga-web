@@ -23,13 +23,28 @@
 @media (prefers-reduced-motion: no-preference) {
   .hero-art-main img,
   .hero-art-secondary img {
-    animation: artwork-unfold 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: artwork-unfold 650ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
   .hero-art-secondary img {
-    animation-delay: 100ms;
+    animation-delay: 120ms;
   }
   .hero-copy h1 {
-    animation: heading-arrive 550ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: heading-arrive 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .hero-copy p,
+  .hero-actions {
+    animation: copy-settle 560ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+  }
+  [data-choreo="pending"] {
+    opacity: 0.01;
+    transform: translateY(22px);
+  }
+  [data-choreo="visible"] {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity 560ms cubic-bezier(0.16, 1, 0.3, 1) var(--choreo-delay, 0ms),
+      transform 620ms cubic-bezier(0.16, 1, 0.3, 1) var(--choreo-delay, 0ms);
   }
   .project-cover::after {
     transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -61,18 +76,129 @@
   }
   @keyframes heading-arrive {
     from {
-      transform: translateY(10px);
+      transform: translateY(18px);
+      clip-path: inset(0 0 24% 0);
+    }
+    to {
+      transform: translateY(0);
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  @keyframes copy-settle {
+    from {
+      transform: translateY(14px);
     }
     to {
       transform: translateY(0);
     }
   }
 }
-@media (min-width: 721px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+@media (min-width: 769px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .hero-art-main {
-    transform: translateY(var(--art-drift, 0px));
+    transform: translateY(var(--art-drift, 0px))
+      perspective(1100px)
+      rotateX(var(--tilt-x, 0deg))
+      rotateY(var(--tilt-y, 0deg));
   }
   .hero-art-secondary {
-    transform: translateY(calc(var(--art-drift, 0px) * -0.65));
+    transform: translateY(calc(var(--art-drift, 0px) * -0.65))
+      perspective(1100px)
+      rotateX(var(--tilt-x, 0deg))
+      rotateY(var(--tilt-y, 0deg));
+  }
+  .hero-art-main,
+  .hero-art-secondary,
+  .project-cover,
+  .detail-cover,
+  .detail-gallery figure {
+    position: relative;
+    overflow: hidden;
+    transform-style: preserve-3d;
+    will-change: transform;
+    transition:
+      transform 520ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .project-cover,
+  .detail-cover,
+  .detail-gallery figure {
+    transform: perspective(1100px)
+      rotateX(var(--tilt-x, 0deg))
+      rotateY(var(--tilt-y, 0deg));
+  }
+  .project-cover[data-spatial-active="true"],
+  .hero-art-main[data-spatial-active="true"],
+  .hero-art-secondary[data-spatial-active="true"],
+  .detail-cover[data-spatial-active="true"],
+  .detail-gallery figure[data-spatial-active="true"] {
+    transition:
+      transform 110ms linear,
+      box-shadow 300ms cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow:
+      0 26px 56px -18px rgb(0 0 0 / 58%),
+      0 0 0 1px color-mix(in srgb, var(--accent) 34%, transparent);
+  }
+  .project-cover img,
+  .hero-art-main img,
+  .hero-art-secondary img,
+  .detail-cover img,
+  .detail-gallery figure img {
+    transition: transform 480ms cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform;
+  }
+  .project-cover[data-spatial-active="true"] img,
+  .hero-art-main[data-spatial-active="true"] img,
+  .hero-art-secondary[data-spatial-active="true"] img,
+  .detail-cover[data-spatial-active="true"] img,
+  .detail-gallery figure[data-spatial-active="true"] img {
+    transition: transform 140ms linear;
+    transform: scale(1.045)
+      translate3d(var(--img-x, 0px), var(--img-y, 0px), 0);
+  }
+  /* Pointer-tracking subtle architectural surface sheen + hover Lidar sweep */
+  .project-cover::before,
+  .hero-art-main::before,
+  .hero-art-secondary::before,
+  .detail-cover::before,
+  .detail-gallery figure::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0;
+    background:
+      radial-gradient(
+        420px circle at var(--glare-x, 50%) var(--glare-y, 50%),
+        color-mix(in srgb, var(--accent) 18%, rgb(203 213 225 / 14%)),
+        transparent 58%
+      ),
+      linear-gradient(
+        112deg,
+        transparent 38%,
+        rgb(203 213 225 / 12%) 48%,
+        color-mix(in srgb, var(--accent) 42%, transparent) 50%,
+        rgb(203 213 225 / 10%) 52%,
+        transparent 62%
+      );
+    background-size: 100% 100%, 240% 240%;
+    background-position: 0 0, 120% 0;
+    transition: opacity 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .project-cover[data-spatial-active="true"]::before,
+  .hero-art-main[data-spatial-active="true"]::before,
+  .hero-art-secondary[data-spatial-active="true"]::before,
+  .detail-cover[data-spatial-active="true"]::before,
+  .detail-gallery figure[data-spatial-active="true"]::before {
+    opacity: 1;
+    animation: lidar-card-sweep 820ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  @keyframes lidar-card-sweep {
+    from {
+      background-position: 0 0, 130% 0;
+    }
+    to {
+      background-position: 0 0, -40% 0;
+    }
   }
 }

@@ -3,6 +3,10 @@ import { headers } from "next/headers";
 import { Syne, Manrope } from "next/font/google";
 import { StudioHeader, StudioFooter } from "@/components/studio/Shell";
 import { GoogleAnalyticsConsent } from "@/components/analytics/GoogleAnalyticsConsent";
+import SmoothScroll from "@/components/providers/SmoothScroll";
+import { ArchitecturalAtmosphere } from "@/components/studio/atmosphere/ArchitecturalAtmosphere";
+import { ScrollChoreography } from "@/components/studio/ScrollChoreography";
+import { SpatialMediaController } from "@/components/studio/SpatialMediaController";
 import "./globals.css";
 import "./studio.css";
 import "./studio-pages.css";
@@ -57,6 +61,10 @@ export default async function RootLayout({
   return (
     <html lang={locale}>
       <body className={`${syne.variable} ${manrope.variable} studio-body`}>
+        <SmoothScroll />
+        <ScrollChoreography />
+        <SpatialMediaController />
+        <ArchitecturalAtmosphere />
         <a className="skip-link" href="#main-content">
           {locale === "en" ? "Skip to content" : locale === "de" ? "Zum Inhalt" : "İçeriğe geç"}
         </a>
