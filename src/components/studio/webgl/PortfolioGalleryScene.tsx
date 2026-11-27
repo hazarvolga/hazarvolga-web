@@ -14,7 +14,7 @@ import { webglTelemetry, type WebGLProjectItem } from "./webglTelemetry";
 const PLANE_WIDTH = 4.6;
 const PLANE_HEIGHT = 3.2;
 const PLANE_ASPECT = PLANE_WIDTH / PLANE_HEIGHT;
-const CORRIDOR_SPACING = 6.8;
+const CORRIDOR_SPACING = 13.5;
 
 function getMonolithTransform(index: number) {
   const z = -index * CORRIDOR_SPACING;
@@ -226,7 +226,7 @@ function PortfolioMonolith({
 
 function ArchitecturalFloor() {
   const floorMatRef = useRef<THREE.ShaderMaterial | null>(null);
-  const geometry = useMemo(() => new THREE.PlaneGeometry(90, 140, 1, 1), []);
+  const geometry = useMemo(() => new THREE.PlaneGeometry(110, 240, 1, 1), []);
   const material = useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -261,7 +261,7 @@ function ArchitecturalFloor() {
 
   return (
     <mesh
-      position={[0, -2.35, -34]}
+      position={[0, -2.35, -75]}
       rotation={[-Math.PI / 2, 0, 0]}
       geometry={geometry as unknown as NonNullable<ThreeElements["mesh"]["geometry"]>}
       material={material as unknown as NonNullable<ThreeElements["mesh"]["material"]>}
@@ -286,7 +286,7 @@ function AtmosphericDust() {
 
       positions[i * 3] = (r1 - 0.5) * 26;
       positions[i * 3 + 1] = r2 * 9.5 - 1.8;
-      positions[i * 3 + 2] = 10 - r3 * 82;
+      positions[i * 3 + 2] = 10 - r3 * 160;
     }
 
     const geo = new THREE.BufferGeometry();
@@ -385,7 +385,7 @@ export default function PortfolioGalleryScene({
     const halfTan = Math.tan(vFov / 2);
     const fitH = PLANE_HEIGHT / 0.44 / (2 * halfTan);
     const fitW = PLANE_WIDTH / 0.58 / (2 * halfTan * aspect);
-    const viewDist = Math.max(8.6, fitH, fitW);
+    const viewDist = Math.min(CORRIDOR_SPACING - 2.8, Math.max(8.6, fitH, fitW));
 
     let desiredCamX = 0;
     let desiredCamY = 0.5;
@@ -468,7 +468,7 @@ export default function PortfolioGalleryScene({
   return (
     <>
       <color attach="background" args={["#121310"]} />
-      <fog attach="fog" args={["#121310", 13, 44]} />
+      <fog attach="fog" args={["#121310", 16, 56]} />
       <ArchitecturalFloor />
       <AtmosphericDust />
       <group>

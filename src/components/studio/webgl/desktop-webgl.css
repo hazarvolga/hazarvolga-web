@@ -538,10 +538,11 @@
   /* --- Persistent Classic / 3D View Toggle --- */
   .webgl-view-toggle {
     position: fixed;
-    top: 108px;
-    right: 64px;
+    top: 152px;
+    right: 24px;
     z-index: 62;
     pointer-events: auto;
+    white-space: nowrap;
     padding: 8px 13px;
     font-size: 10px;
     letter-spacing: 0.09em;
